@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="uz" data-theme="dark">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+  <title>Stars Shop</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --accent: #a78bfa;
+      --accent2: #f0abfc;
+      --gold: #fbbf24;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0a0a12;
+      --bg2: #12121e;
+      --bg3: #1c1c2e;
+      --border: rgba(167,139,250,0.15);
+      --text: #f1f0ff;
+      --sub: #8b89a8;
+      --card-shadow: 0 8px 32px rgba(0,0,0,0.4);
+      --glow: rgba(167,139,250,0.12);
+    }
+
+    [data-theme="light"] {
+      --bg: #f5f3ff;
+      --bg2: #ffffff;
+      --bg3: #ede9fe;
+      --border: rgba(167,139,250,0.2);
+      --text: #1a1040;
+      --sub: #6b62a8;
+      --card-shadow: 0 8px 32px rgba(109,40,217,0.08);
+      --glow: rgba(167,139,250,0.08);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html, body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: background 0.4s, color 0.4s;
+    }
+
+    /* ── Animated BG ── */
+    .bg-orbs {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.35;
+      animation: drift 12s ease-in-out infinite alternate;
+    }
+    [data-theme="dark"] .orb { opacity: 0.3; }
+    [data-theme="light"] .orb { opacity: 0.18; }
+
+    .orb1 { width: 320px; height: 320px; background: #7c3aed; top: -80px; left: -80px; animation-delay: 0s; }
+    .orb2 { width: 250px; height: 250px; background: #db2777; bottom: 10%; right: -60px; animation-delay: -4s; }
+    .orb3 { width: 180px; height: 180px; background: #0ea5e9; bottom: 30%; left: 10%; animation-delay: -8s; }
+
+    @keyframes drift {
+      0%   { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(30px, 20px) scale(1.08); }
+    }
+
+    /* ── Layout ── */
+    .wrapper {
+      position: relative;
+      z-index: 1;
+      max-width: 420px;
+      margin: 0 auto;
+      padding: 0 16px 48px;
+    }
+
+    /* ── Top bar ── */
+    .topbar {
+      display: flex;
+      justify-content: flex-end;
+      padding: 16px 0 0;
+    }
+
+    .theme-btn {
+      width: 40px; height: 40px;
+      border-radius: 50%;
+      background: var(--bg3);
+      border: 1.5px solid var(--border);
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px;
+      transition: all 0.3s;
+      backdrop-filter: blur(10px);
+    }
+    .theme-btn:active { transform: scale(0.9); }
+
+    /* ── Hero ── */
+    .hero {
+      text-align: center;
+      padding: 28px 0 32px;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: 100px;
+      padding: 5px 14px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--accent);
+      letter-spacing: 0.5px;
+      margin-bottom: 18px;
+      text-transform: uppercase;
+    }
+
+    .hero-icon {
+      width: 90px; height: 90px;
+      margin: 0 auto 18px;
+      position: relative;
+    }
+    .hero-icon-inner {
+      width: 90px; height: 90px;
+      border-radius: 28px;
+      background: linear-gradient(135deg, #7c3aed, #db2777);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 42px;
+      box-shadow: 0 0 40px rgba(124,58,237,0.4), 0 0 80px rgba(219,39,119,0.15);
+      animation: float 3s ease-in-out infinite;
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50%       { transform: translateY(-6px); }
+    }
+
+    .hero h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      background: linear-gradient(135deg, var(--text) 30%, var(--accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 8px;
+    }
+
+    .hero p {
+      font-size: 14px;
+      color: var(--sub);
+      font-weight: 300;
+      line-height: 1.5;
+    }
+
+    /* ── Lang switcher ── */
+    .lang-wrap {
+      display: flex;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 4px;
+      gap: 4px;
+      margin-bottom: 24px;
+    }
+    .lang-opt {
+      flex: 1;
+      padding: 9px;
+      border-radius: 10px;
+      border: none;
+      background: transparent;
+      color: var(--sub);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.25s;
+      text-align: center;
+    }
+    .lang-opt.active {
+      background: linear-gradient(135deg, #7c3aed, #9d4edd);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(124,58,237,0.35);
+    }
+
+    /* ── Cards ── */
+    .cards { display: flex; flex-direction: column; gap: 12px; }
+
+    .card {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 18px 20px;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+      overflow: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: var(--glow);
+      opacity: 0;
+      transition: opacity 0.2s;
+      border-radius: inherit;
+    }
+
+    .card:active { transform: scale(0.975); }
+    .card:active::before { opacity: 1; }
+
+    /* Shimmer line on top */
+    .card::after {
+      content: '';
+      position: absolute;
+      top: 0; left: 16px; right: 16px;
+      height: 1px;
+      border-radius: 1px;
+    }
+    .card.premium::after { background: linear-gradient(90deg, transparent, #fbbf24, transparent); }
+    .card.stars::after   { background: linear-gradient(90deg, transparent, #60a5fa, transparent); }
+    .card.nft::after     { background: linear-gradient(90deg, transparent, #c084fc, transparent); }
+
+    .card-icon {
+      width: 54px; height: 54px;
+      border-radius: 16px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 26px;
+      flex-shrink: 0;
+      position: relative;
+    }
+    .card.premium .card-icon { background: linear-gradient(135deg, #78350f22, #fbbf2422); box-shadow: inset 0 0 0 1px #fbbf2430; }
+    .card.stars   .card-icon { background: linear-gradient(135deg, #1e3a5f22, #60a5fa22); box-shadow: inset 0 0 0 1px #60a5fa30; }
+    .card.nft     .card-icon { background: linear-gradient(135deg, #3b0764 22, #c084fc22); box-shadow: inset 0 0 0 1px #c084fc30; }
+
+    .card-body { flex: 1; min-width: 0; }
+    .card-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 3px;
+      color: var(--text);
+    }
+    .card-desc {
+      font-size: 12px;
+      color: var(--sub);
+      font-weight: 300;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .card-arrow {
+      width: 30px; height: 30px;
+      border-radius: 50%;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 14px;
+      color: var(--sub);
+      flex-shrink: 0;
+      transition: all 0.2s;
+    }
+    .card:active .card-arrow {
+      background: var(--accent);
+      color: white;
+      border-color: var(--accent);
+    }
+
+    /* ── Divider ── */
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 8px 0;
+      color: var(--sub);
+      font-size: 11px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+    .divider::before, .divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    /* ── Footer ── */
+    .footer {
+      text-align: center;
+      margin-top: 32px;
+      font-size: 11px;
+      color: var(--sub);
+      opacity: 0.6;
+      letter-spacing: 0.3px;
+    }
+
+    /* ── Entry animation ── */
+    .hero, .lang-wrap, .card, .footer {
+      animation: fadeUp 0.5s ease both;
+    }
+    .lang-wrap { animation-delay: 0.05s; }
+    .card:nth-child(1) { animation-delay: 0.1s; }
+    .card:nth-child(2) { animation-delay: 0.18s; }
+    .card:nth-child(3) { animation-delay: 0.26s; }
+    .footer { animation-delay: 0.35s; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(18px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+<div class="bg-orbs">
+  <div class="orb orb1"></div>
+  <div class="orb orb2"></div>
+  <div class="orb orb3"></div>
+</div>
+
+<div class="wrapper">
+  <div class="topbar">
+    <button class="theme-btn" onclick="toggleTheme()" id="themeBtn">🌙</button>
+  </div>
+
+  <div class="hero">
+    <div class="hero-badge">✦ Official Shop</div>
+    <div class="hero-icon">
+      <div class="hero-icon-inner">⭐</div>
+    </div>
+    <h1 id="h-title">Stars & Premium</h1>
+    <p id="h-sub">Telegram xizmatlarini tez va qulay xarid qiling</p>
+  </div>
+
+  <div class="lang-wrap">
+    <button class="lang-opt active" onclick="setLang('uz')">🇺🇿 O'zbek</button>
+    <button class="lang-opt"        onclick="setLang('ru')">🇷🇺 Русский</button>
+  </div>
+
+  <div class="cards">
+    <div class="card premium" onclick="openLink('premium')">
+      <div class="card-icon">💎</div>
+      <div class="card-body">
+        <div class="card-title" id="t-premium">Premium olish</div>
+        <div class="card-desc"  id="d-premium">Telegram Premium xarid qiling</div>
+      </div>
+      <div class="card-arrow">›</div>
+    </div>
+
+    <div class="card stars" onclick="openLink('stars')">
+      <div class="card-icon">⭐</div>
+      <div class="card-body">
+        <div class="card-title" id="t-stars">Stars olish</div>
+        <div class="card-desc"  id="d-stars">Telegram Stars sotib oling</div>
+      </div>
+      <div class="card-arrow">›</div>
+    </div>
+
+    <div class="card nft" onclick="openLink('nft')">
+      <div class="card-icon">🎁</div>
+      <div class="card-body">
+        <div class="card-title" id="t-nft">NFT Gift olish</div>
+        <div class="card-desc"  id="d-nft">Maxsus sovg'alar va kolleksiyalar</div>
+      </div>
+      <div class="card-arrow">›</div>
+    </div>
+  </div>
+
+  <div class="footer" id="footer">© 2025 Stars Shop · Powered by Telegram</div>
+</div>
+
+<script>
+const tg = window.Telegram.WebApp;
+tg.ready();
+tg.expand();
+
+// Telegram mavzusiga qarab boshlang'ich tema
+const tgDark = tg.colorScheme === 'dark';
+let isDark = tgDark;
+document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+document.getElementById('themeBtn').textContent = isDark ? '☀️' : '🌙';
+
+function toggleTheme() {
+  isDark = !isDark;
+  document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+  document.getElementById('themeBtn').textContent = isDark ? '☀️' : '🌙';
+}
+
+// URL parametrlardan linklar
+const params = new URLSearchParams(window.location.search);
+const LINKS = {
+  premium: params.get("premium") || "",
+  stars:   params.get("stars")   || "",
+  nft:     params.get("nft")     || "",
+};
+
+const T = {
+  uz: {
+    title:   "Stars & Premium",
+    sub:     "Telegram xizmatlarini tez va qulay xarid qiling",
+    premium: "Premium olish",
+    stars:   "Stars olish",
+    nft:     "NFT Gift olish",
+    d_prem:  "Telegram Premium xarid qiling",
+    d_stars: "Telegram Stars sotib oling",
+    d_nft:   "Maxsus sovg'alar va kolleksiyalar",
+    no_link: "⚠️ Link hali sozlanmagan!",
+    footer:  "© 2025 Stars Shop · Powered by Telegram",
+  },
+  ru: {
+    title:   "Stars & Premium",
+    sub:     "Быстрая и удобная покупка Telegram-услуг",
+    premium: "Купить Premium",
+    stars:   "Купить Stars",
+    nft:     "NFT Gift",
+    d_prem:  "Оформить Telegram Premium",
+    d_stars: "Купить Telegram Stars",
+    d_nft:   "Эксклюзивные подарки",
+    no_link: "⚠️ Ссылка ещё не настроена!",
+    footer:  "© 2025 Stars Shop · Powered by Telegram",
+  }
+};
+
+let currentLang = localStorage.getItem("lang") || "uz";
+
+function setLang(lang) {
+  currentLang = lang;
+  localStorage.setItem("lang", lang);
+  const t = T[lang];
+  document.getElementById("h-title").textContent   = t.title;
+  document.getElementById("h-sub").textContent     = t.sub;
+  document.getElementById("t-premium").textContent = t.premium;
+  document.getElementById("t-stars").textContent   = t.stars;
+  document.getElementById("t-nft").textContent     = t.nft;
+  document.getElementById("d-premium").textContent = t.d_prem;
+  document.getElementById("d-stars").textContent   = t.d_stars;
+  document.getElementById("d-nft").textContent     = t.d_nft;
+  document.getElementById("footer").textContent    = t.footer;
+
+  document.querySelectorAll(".lang-opt").forEach((btn, i) => {
+    btn.classList.toggle("active", (i===0 && lang==="uz") || (i===1 && lang==="ru"));
+  });
+}
+
+function openLink(type) {
+  const url = LINKS[type];
+  if (!url) { tg.showAlert(T[currentLang].no_link); return; }
+  tg.openTelegramLink(url);
+}
+
+setLang(currentLang);
+</script>
+</body>
+</html>
